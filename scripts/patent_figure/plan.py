@@ -270,7 +270,7 @@ def load_plan(path: Path) -> dict:
     """
     p = Path(path)
     try:
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise PlanError(
             "无法读取 plan 文件 %s：%s" % (p, exc),
