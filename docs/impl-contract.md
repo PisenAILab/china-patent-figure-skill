@@ -556,7 +556,7 @@ def assign(terms: list[dict], part_names: Sequence[str]) -> Numbering
 class PlanIssue:
     code: str; severity: str; message: str; hint: str; pointer: str   # JSON-pointer-ish
 
-def load_plan(path: Path) -> dict                          # + jsonschema validation
+def load_plan(path: Path) -> dict                          # UTF-8 with or without BOM + jsonschema validation
 def validate(plan: dict, assembly: dict) -> list[PlanIssue]
 def apply_defaults(plan: dict) -> dict                     # merge layout defaults, clamp ranges
 ```

@@ -73,6 +73,34 @@ def codes(issues):
 # --------------------------------------------------------------------------- happy path
 
 
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_load_plan_accepts_utf8_with_or_without_bom(tmp_path, encoding):
+    plan = good_plan()
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(plan, ensure_ascii=False), encoding=encoding)
+    assert plan_mod.load_plan(path) == plan
+
+
+def test_load_plan_still_rejects_invalid_json_with_bom(tmp_path):
+    path = tmp_path / "plan.json"
+    path.write_text('{"schema": "patent-figure-plan/1",}', encoding="utf-8-sig")
+    with pytest.raises(plan_mod.PlanError) as exc:
+        plan_mod.load_plan(path)
+    assert codes(exc.value.issues) == ["E_SCHEMA"]
+
+
+def test_cli_accepts_utf8_bom_plan(tmp_path):
+    plan_file = tmp_path / "plan.json"
+    asm_file = tmp_path / "assembly.json"
+    plan_file.write_text(json.dumps(good_plan(), ensure_ascii=False), encoding="utf-8-sig")
+    asm_file.write_text(json.dumps(ASSEMBLY), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(CLI), str(plan_file), "--assembly", str(asm_file)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
 def test_good_plan_has_no_issues():
     assert plan_mod.validate(good_plan(), ASSEMBLY) == []
 
